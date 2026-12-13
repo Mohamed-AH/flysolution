@@ -8,7 +8,7 @@ Everything stays on Cloudflare's free plan. You need the Cloudflare account that
 ```bash
 npm install
 npx wrangler login
-npx wrangler d1 create sites-dashboard      # copy the database_id it prints into wrangler.jsonc
+npx wrangler d1 create sites-dashboard      # already done: its id is in wrangler.jsonc
 npm run db:init                             # creates the tables
 ```
 
