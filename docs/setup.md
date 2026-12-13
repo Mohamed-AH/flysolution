@@ -1,0 +1,77 @@
+# Setting up the dashboard (one time, about 20 minutes)
+
+Everything stays on Cloudflare's free plan. You need the Cloudflare account that holds the sites, and Node.js on your computer
+(or use the Cloudflare dashboard's "Import a repository" for steps 3 and 6).
+
+## 1. Database
+
+```bash
+npm install
+npx wrangler login
+npx wrangler d1 create sites-dashboard      # copy the database_id it prints into wrangler.jsonc
+npm run db:init                             # creates the tables
+```
+
+## 2. Tokens (stored as Worker secrets, never in this repo)
+
+1. **Cloudflare API token** (Cloudflare → My Profile → API Tokens → Create Token → Custom):
+   permissions *Zone → Zone → Read* and *Zone → Analytics → Read*, zone resources *All zones*. Then:
+   `npx wrangler secret put CF_API_TOKEN`
+2. **GitHub token** (optional but recommended; the repos are public, this only raises GitHub's rate limit):
+   github.com → Settings → Developer settings → Fine-grained tokens, *Public repositories (read-only)*, no extra permissions. Then:
+   `npx wrangler secret put GH_TOKEN`
+
+## 3. Deploy
+
+```bash
+npm run deploy
+```
+
+It prints the address, `https://sites-dashboard.<your-subdomain>.workers.dev`. The page answers "Forbidden" until step 4 is done; that is expected.
+
+## 4. Lock the page to you (Cloudflare Access, free)
+
+1. Cloudflare → Workers & Pages → sites-dashboard → Settings → Domains & Routes → workers.dev → **Enable Cloudflare Access**.
+   (Or Zero Trust → Access → Applications → Add → Self-hosted, with the workers.dev address.)
+2. In the Access application's policy, allow only your own email.
+3. Copy the application's **Audience (AUD) tag** (Zero Trust → Access → Applications → the app → Overview), then:
+   `npx wrangler secret put ACCESS_AUD`
+4. `npx wrangler secret put DASHBOARD_URL` → the workers.dev address (it goes at the bottom of each email).
+
+The Worker checks Access's signed token on every request itself, so even if Access were switched off by mistake the page stays closed.
+
+## 5. Email alerts
+
+Email goes out through Cloudflare Email Routing, which is already on for h-haddadi.com (the contact form uses it).
+
+1. Cloudflare → h-haddadi.com → Email → Email Routing → Destination addresses: add the address that should get alerts and click the link
+   in the verification email Cloudflare sends (skip if it is already listed).
+2. `npx wrangler secret put MAIL_TO` → that address
+3. `npx wrangler secret put MAIL_FROM` → for example `dashboard@h-haddadi.com` (any address on a domain with Email Routing on)
+
+What emails you get:
+- a site **down** for 10 minutes (two checks in a row), its **database** check failing, and again when it **recovers**
+- a site's **sync job** (GitHub Actions) that just started failing
+- a site's **lesson count dropping** by more than 10% (a broken catalogue was published)
+- a **weekly summary** every Sunday at 07:00 Riyadh time
+
+mohaymid.com is marked *in progress* in `src/sites.js`: it shows on the page but never emails. Set `alerts: true` and remove
+`building: true` there when it launches.
+
+## 6. Check it works
+
+- Open the dashboard: the uptime strip fills within 5 minutes.
+- Lessons and traffic appear after the first daily run (06:00–06:45 Riyadh). To run one now without waiting, from a browser that is
+  signed in through Access: `fetch("/run?job=github", {method: "POST"})` in the page's console (jobs: `uptime`, `traffic`, `github`,
+  `content:0` … `content:6`, `digest`).
+- Logs: Cloudflare → Workers & Pages → sites-dashboard → Logs.
+
+## Free-plan budget
+
+| Resource | Free limit | Used |
+|---|---|---|
+| Worker requests | 100,000 / day | ~290 cron runs + your page views |
+| Cron triggers | 5 per Worker | 1 |
+| D1 rows written | 100,000 / day | ~4,100 |
+| D1 storage | 5 GB | under 10 MB (checks kept 35 days) |
+| CPU per run | 10 ms | lessons counted one site per run; the 4 MB sheikhmaher catalogue is counted without parsing it |
