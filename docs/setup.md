@@ -8,7 +8,7 @@ Everything stays on Cloudflare's free plan. You need the Cloudflare account that
 ```bash
 npm install
 npx wrangler login
-npx wrangler d1 create sites-dashboard      # copy the database_id it prints into wrangler.jsonc
+npx wrangler d1 create sites-dashboard      # already done: its id is in wrangler.jsonc
 npm run db:init                             # creates the tables
 ```
 
@@ -31,14 +31,17 @@ It prints the address, `https://sites-dashboard.<your-subdomain>.workers.dev`. T
 
 ## 4. Lock the page to you (Cloudflare Access, free)
 
-1. Cloudflare → Workers & Pages → sites-dashboard → Settings → Domains & Routes → workers.dev → **Enable Cloudflare Access**.
-   (Or Zero Trust → Access → Applications → Add → Self-hosted, with the workers.dev address.)
-2. In the Access application's policy, allow only your own email.
-3. Copy the application's **Audience (AUD) tag** (Zero Trust → Access → Applications → the app → Overview), then:
-   `npx wrangler secret put ACCESS_AUD`
-4. `npx wrangler secret put DASHBOARD_URL` → the workers.dev address (it goes at the bottom of each email).
+1. Cloudflare → **Workers & Pages** → **sites-dashboard** → **Access** tab → **Protect this Worker behind Access**.
+2. Choose **All traffic** (not "Previews only").
+3. **Authentication policy:** choose **specific email addresses** and enter only your own email.
+   (If that option isn't shown, pick "Cloudflare account" for now and tighten it later in Zero Trust → Access → Applications → this Worker → Policies.)
+4. **Apply Access**.
 
-The Worker checks Access's signed token on every request itself, so even if Access were switched off by mistake the page stays closed.
+That's all. Access covers every address of the Worker (workers.dev and any custom domain), and passes the signed-in identity to the
+Worker as `ctx.access`. The Worker refuses any request that didn't come through Access, so the page stays closed even if Access is
+switched off by mistake. `ACCESS_AUD` is not needed with this setup.
+
+Then `npx wrangler secret put DASHBOARD_URL` → the workers.dev address (it goes at the bottom of each email).
 
 ## 5. Email alerts
 

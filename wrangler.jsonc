@@ -7,14 +7,14 @@
   "preview_urls": false,
   "triggers": { "crons": ["*/5 * * * *"] },   // one trigger; src/jobs.js jobsAt() decides what runs at each tick
   "d1_databases": [
-    { "binding": "DB", "database_name": "sites-dashboard", "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create" }
+    { "binding": "DB", "database_name": "sites-dashboard", "database_id": "5f17b92b-2bf6-46f5-9365-252954d5ee60" }
   ],
   "send_email": [{ "name": "MAIL" }],
   "vars": {
     "ACCESS_TEAM_DOMAIN": "mojed.cloudflareaccess.com"
   },
   // Set in the dashboard or with `wrangler secret put` (kept out of this public repo):
-  //   ACCESS_AUD, MAIL_FROM, MAIL_TO, DASHBOARD_URL, CF_API_TOKEN, GH_TOKEN (optional)
+  //   ACCESS_AUD (only without Worker-level Access), MAIL_FROM, MAIL_TO, DASHBOARD_URL, CF_API_TOKEN, GH_TOKEN (optional)
   "keep_vars": true,
   "observability": { "enabled": true }
 }
