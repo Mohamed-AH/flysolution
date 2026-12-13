@@ -42,6 +42,6 @@ export default {
     }
     if (url.pathname !== "/") return new Response("Not found", { status: 404, headers: HEADERS });
     return new Response(page(await summary(env)), { headers: { ...HEADERS, "content-type": "text/html; charset=utf-8",
-      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
+      "content-security-policy": "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
   },
 };
