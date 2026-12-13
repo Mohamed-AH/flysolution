@@ -65,7 +65,7 @@ mohaymid.com is marked *in progress* in `src/sites.js`: it shows on the page but
 
 - Open the dashboard: the uptime strip fills within 5 minutes.
 - Lessons and traffic appear after the first daily run (06:00–06:45 Riyadh). To run one now without waiting, from a browser that is
-  signed in through Access: `fetch("/run?job=github", {method: "POST"})` in the page's console (jobs: `uptime`, `traffic`, `github`,
+  signed in through Access: `fetch("/run?job=github", {method: "POST"})` in the browser console on the dashboard (jobs: `uptime`, `traffic`, `github`,
   `content:0` … `content:6`, `digest`).
 - Logs: Cloudflare → Workers & Pages → sites-dashboard → Logs.
 
