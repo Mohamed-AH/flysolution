@@ -97,3 +97,13 @@ test("end to end: uptime alerts once after two failures, then the page renders",
   assert.match(html, /mohaymid\.com.*in progress/s);
   assert.ok(digestText(sum).includes("yaljabri.com"));
 });
+
+test("the page is served only through Access", async () => {
+  const worker = (await import("../src/index.js")).default;
+  const env = { DB: fakeD1(), ACCESS_TEAM_DOMAIN: "x.cloudflareaccess.com" };
+  const req = () => new Request("https://sites-dashboard.example.workers.dev/");
+  assert.equal((await worker.fetch(req(), env, {})).status, 503, "no Access at all: closed");
+  assert.equal((await worker.fetch(req(), { ...env, ACCESS_AUD: "aud" }, {})).status, 401, "no Access token: closed");
+  const ok = await worker.fetch(req(), env, { access: { aud: "aud", getIdentity: async () => ({ email: "me@example.com" }) } });
+  assert.equal(ok.status, 200); assert.match(await ok.text(), /Sites dashboard/);
+});

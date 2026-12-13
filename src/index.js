@@ -28,10 +28,12 @@ export default {
     }
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    try { await identify(request, env); }
-    catch (e) { return new Response(e.status === 503 ? "Access is not configured (ACCESS_TEAM_DOMAIN / ACCESS_AUD)." : "Forbidden", { status: e.status || 403, headers: HEADERS }); }
+    // Worker-level Access (Workers & Pages → this Worker → Access) sets ctx.access on requests it authenticated.
+    // Without it, fall back to checking the Access token ourselves (needs ACCESS_AUD). No Access at all = closed.
+    try { if (!ctx?.access) await identify(request, env); }
+    catch (e) { return new Response(e.status === 503 ? "Access is not set up yet: Workers & Pages → sites-dashboard → Access → Protect this Worker behind Access." : "Forbidden", { status: e.status || 403, headers: HEADERS }); }
     if (url.pathname === "/api/summary") return Response.json(await summary(env), { headers: HEADERS });
     if (url.pathname === "/run" && request.method === "POST") {   // manual run from the page owner, e.g. ?job=github
       const job = url.searchParams.get("job") || "uptime";

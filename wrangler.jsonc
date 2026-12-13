@@ -14,7 +14,7 @@
     "ACCESS_TEAM_DOMAIN": "mojed.cloudflareaccess.com"
   },
   // Set in the dashboard or with `wrangler secret put` (kept out of this public repo):
-  //   ACCESS_AUD, MAIL_FROM, MAIL_TO, DASHBOARD_URL, CF_API_TOKEN, GH_TOKEN (optional)
+  //   ACCESS_AUD (only without Worker-level Access), MAIL_FROM, MAIL_TO, DASHBOARD_URL, CF_API_TOKEN, GH_TOKEN (optional)
   "keep_vars": true,
   "observability": { "enabled": true }
 }
