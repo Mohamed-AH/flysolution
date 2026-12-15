@@ -86,16 +86,6 @@ If the home-screen icon shows a picture of the page instead of the dashboard ico
 The icons live in `public/` and are drawn by `scripts/icons.mjs` (see the top of that file to change them).
 ![The icons on an iPhone home screen, Android masks and a browser tab](icons-preview.png)
 
-## Free-plan budget
-
-| Resource | Free limit | Used |
-|---|---|---|
-| Worker requests | 100,000 / day | ~290 cron runs + your page views |
-| Cron triggers | 5 per Worker | 1 |
-| D1 rows written | 100,000 / day | ~4,100 |
-| D1 storage | 5 GB | under 10 MB (checks kept 35 days) |
-| CPU per run | 10 ms | lessons counted one site per run; the 4 MB sheikhmaher catalogue is counted without parsing it |
-
 ## 8. Public lesson counts for the students' app (optional)
 
 The students' launcher app (doroos-almashayikh.pages.dev) shows a small glow on a sheikh when his site has new lessons since the
@@ -110,3 +100,13 @@ npm run deploy:public
 It prints the address, for example `https://sheikhs-latest.<your-subdomain>.workers.dev`. Open `<that address>/latest.json` to check it,
 and put that address in the launcher's `config.js` (`latestUrl`). Leave Access **off** for this Worker. Only the page addresses listed in
 `ALLOW_ORIGINS` in `wrangler.public.jsonc` can read it from a browser.
+
+## Free-plan budget
+
+| Resource | Free limit | Used |
+|---|---|---|
+| Worker requests | 100,000 / day | ~290 cron runs + your page views |
+| Cron triggers | 5 per Worker | 1 |
+| D1 rows written | 100,000 / day | ~4,100 |
+| D1 storage | 5 GB | under 10 MB (checks kept 35 days) |
+| CPU per run | 10 ms | lessons counted one site per run; the 4 MB sheikhmaher catalogue is counted without parsing it |
