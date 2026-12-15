@@ -39,7 +39,7 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...base, allow: "GET, HEAD" } });
     if (url.pathname !== "/latest.json") return new Response("Not found", { status: 404, headers: base });
 
-    // The counts change once a day, so each running copy of the Worker keeps its answer for 10 minutes, and browsers do too.
+    // The counts change at most once an hour, so each running copy of the Worker keeps its answer for 10 minutes, and browsers do too.
     // (The Cache API would do the same, but it does nothing on workers.dev addresses.)
     if (!memo || Date.now() - memo.at > TTL) memo = { at: Date.now(), body: JSON.stringify(await latest(env)) };
     return new Response(request.method === "HEAD" ? null : memo.body,
