@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Public lesson counts for the students' launcher app. Deploy with: npm run deploy:public
+  // Do NOT put Access on this Worker: the launcher must read it without signing in. It serves only /latest.json (see src/public.js).
+  "name": "sheikhs-latest",
+  "main": "src/public.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Same database as the dashboard. The code only runs one SELECT on the `content` table.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "sites-dashboard", "database_id": "5f17b92b-2bf6-46f5-9365-252954d5ee60" }
+  ],
+  "vars": {
+    // Pages allowed to read it from a browser, comma separated.
+    "ALLOW_ORIGINS": "https://doroos-almashayikh.pages.dev"
+  },
+  "observability": { "enabled": true }
+}
