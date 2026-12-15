@@ -16,6 +16,10 @@ async function run(job, env, now) {
   if (job === "digest") return sendMail(env, "Weekly sites summary", digestText(await summary(env, now)));
 }
 
+// Files in public/ (see scripts/icons.mjs). Listed so that nothing else in that folder is served by accident.
+const ASSETS = new Set(["/manifest.webmanifest", "/favicon.ico", "/apple-touch-icon.png",
+  ...["icon-192", "icon-512", "maskable-192", "maskable-512", "favicon-32"].map(n => `/icons/${n}.png`), "/icons/icon.svg", "/icons/favicon.svg"]);
+
 const HEADERS = { "cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
 
 export default {
@@ -40,8 +44,13 @@ export default {
       if (!/^(uptime|traffic|github|prune|digest|content:[0-6])$/.test(job)) return new Response("unknown job", { status: 400, headers: HEADERS });
       return Response.json(await run(job, env, Date.now()), { headers: HEADERS });
     }
+    if (ASSETS.has(url.pathname) && request.method === "GET" && env.ASSETS) {   // icons and manifest from public/, private to Access like the page
+      const r = await env.ASSETS.fetch(request);
+      return new Response(r.body, { status: r.status, headers: { ...HEADERS, "cache-control": "private, max-age=86400",
+        "content-type": url.pathname.endsWith(".webmanifest") ? "application/manifest+json" : r.headers.get("content-type") || "application/octet-stream" } });
+    }
     if (url.pathname !== "/") return new Response("Not found", { status: 404, headers: HEADERS });
     return new Response(page(await summary(env)), { headers: { ...HEADERS, "content-type": "text/html; charset=utf-8",
-      "content-security-policy": "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
+      "content-security-policy": "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
   },
 };

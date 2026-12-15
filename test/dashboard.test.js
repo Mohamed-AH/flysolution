@@ -107,3 +107,31 @@ test("the page is served only through Access", async () => {
   const ok = await worker.fetch(req(), env, { access: { aud: "aud", getIdentity: async () => ({ email: "me@example.com" }) } });
   assert.equal(ok.status, 200); assert.match(await ok.text(), /Sites dashboard/);
 });
+
+test("icons and the manifest are served only through Access", async () => {
+  const worker = (await import("../src/index.js")).default;
+  const { readFileSync } = await import("node:fs");
+  const served = [];
+  const ASSETS = { fetch: async r => { served.push(new URL(r.url).pathname); return new Response("png", { headers: { "content-type": "image/png" } }); } };
+  const env = { DB: fakeD1(), ACCESS_TEAM_DOMAIN: "x.cloudflareaccess.com", ASSETS };
+  const access = { access: { aud: "aud", getIdentity: async () => ({ email: "me@example.com" }) } };
+  const req = p => new Request("https://sites-dashboard.example.workers.dev" + p);
+  assert.equal((await worker.fetch(req("/apple-touch-icon.png"), env, {})).status, 503, "no Access: closed");
+  const icon = await worker.fetch(req("/apple-touch-icon.png"), env, access);
+  assert.equal(icon.status, 200); assert.equal(icon.headers.get("content-type"), "image/png");
+  assert.equal((await worker.fetch(req("/manifest.webmanifest"), env, access)).headers.get("content-type"), "application/manifest+json");
+  assert.equal((await worker.fetch(req("/wrangler.jsonc"), env, access)).status, 404, "only the listed files");
+  assert.deepEqual(served, ["/apple-touch-icon.png", "/manifest.webmanifest"]);
+  const page = await worker.fetch(req("/"), env, access);
+  assert.match(page.headers.get("content-security-policy"), /manifest-src 'self'/);
+
+  // Every file the page and the manifest point to exists in public/.
+  const pub = new URL("../public/", import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL("manifest.webmanifest", pub)));
+  assert.equal(manifest.display, "standalone");
+  assert.ok(manifest.icons.some(i => i.purpose === "maskable" && i.sizes === "512x512"));
+  const html = await page.text();
+  for (const tag of ["apple-touch-icon", "apple-mobile-web-app-capable", "apple-mobile-web-app-title", "theme-color"]) assert.match(html, new RegExp(tag));
+  const refs = [...manifest.icons.map(i => i.src), ...[...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map(m => m[1])];
+  for (const ref of refs) assert.ok(readFileSync(new URL("." + ref, pub)).length > 0, ref);
+});

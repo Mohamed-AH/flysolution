@@ -22,6 +22,7 @@ No secrets live in this repository. Tokens are stored as Worker secrets in Cloud
 | `src/jobs.js` | what runs when (one cron, every 5 minutes) and the alert rules |
 | `src/checks.js`, `content.js`, `traffic.js`, `github.js` | the collectors |
 | `src/summary.js`, `src/page.js` | the dashboard page and the weekly email |
+| `public/`, `scripts/icons.mjs` | app icons and web app manifest (home screen on iPhone and Android), and the script that draws them |
 | `src/auth.js` | Cloudflare Access token check (from the hadadi admin portal) |
 | `schema.sql` | D1 tables |
 | `test/` | `npm test` (Node 22+, no install needed) |

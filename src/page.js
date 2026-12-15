@@ -58,7 +58,14 @@ export function page(sum) {
   const live = sum.sites.filter(s => !s.building);
   const up = live.filter(s => s.status === "up").length, issues = sum.sites.reduce((n, s) => n + s.issues.length, 0);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="300"><meta name="robots" content="noindex"><title>Sites dashboard</title><style>
+<meta http-equiv="refresh" content="300"><meta name="robots" content="noindex"><title>Sites dashboard</title>
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sites"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark"><style>
 :root{--surface:#fff;--bg:#f5f5f4;--text:#191919;--muted:#666;--line:#e4e4e4;--series-1:#257de0;--good:#0aac23;--warning:#fbb315;--serious:#f18a59;--critical:#dc3c3d;--none:#d9d9d9}
 @media (prefers-color-scheme:dark){:root{--surface:#191919;--bg:#111;--text:#efefef;--muted:#9c9c9c;--line:#2c2c2c;--series-1:#338ced;--none:#383838}}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}

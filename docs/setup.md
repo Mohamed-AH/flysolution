@@ -69,6 +69,23 @@ mohaymid.com is marked *in progress* in `src/sites.js`: it shows on the page but
   `content:0` … `content:6`, `digest`).
 - Logs: Cloudflare → Workers & Pages → sites-dashboard → Logs.
 
+## 7. Put it on your phone (optional)
+
+The page is a small web app, so it can sit on the home screen with its own icon and open full screen, without Safari's bars.
+
+- **iPhone / iPad:** open the dashboard in Safari → Share → **Add to Home Screen**. It is named "Sites"; rename it there if you like.
+- **Android:** open it in Chrome → ⋮ → **Add to home screen** (or **Install app**).
+
+The home-screen app keeps its own sign-in, separate from Safari, so Cloudflare Access asks you to sign in once more the first
+time you open it. To be asked less often, raise the session length: Cloudflare Zero Trust → Access → Applications →
+sites-dashboard → **Session duration** (for example 1 month).
+
+If the home-screen icon shows a picture of the page instead of the dashboard icon, the icon could not be loaded: open
+`/apple-touch-icon.png` on the dashboard's address in Safari, make sure it shows the icon, then add the page again.
+
+The icons live in `public/` and are drawn by `scripts/icons.mjs` (see the top of that file to change them).
+![The icons on an iPhone home screen, Android masks and a browser tab](icons-preview.png)
+
 ## Free-plan budget
 
 | Resource | Free limit | Used |

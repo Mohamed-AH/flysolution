@@ -5,6 +5,8 @@
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,
+  // App icons and the web app manifest (public/). run_worker_first: every request still goes through the Access check in src/index.js.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "triggers": { "crons": ["*/5 * * * *"] },   // one trigger; src/jobs.js jobsAt() decides what runs at each tick
   "d1_databases": [
     { "binding": "DB", "database_name": "sites-dashboard", "database_id": "5f17b92b-2bf6-46f5-9365-252954d5ee60" }
