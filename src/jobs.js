@@ -48,8 +48,10 @@ export async function content(env, site, now = Date.now(), fetcher = fetch) {
   try { lessons = await countLessons(site, fetcher); } catch (e) { error = String(e.message || e).slice(0, 200); }
   const last = await env.DB.prepare("SELECT lessons FROM content WHERE site = ? AND date < ? AND lessons IS NOT NULL ORDER BY date DESC LIMIT 1")
     .bind(site.id, date).first();
+  const earlier = await env.DB.prepare("SELECT lessons FROM content WHERE site = ? AND date = ?").bind(site.id, date).first();   // an earlier run today
   await env.DB.prepare("INSERT OR REPLACE INTO content (site, date, lessons, error) VALUES (?,?,?,?)").bind(site.id, date, lessons, error).run();
-  if (site.alerts && last && lessons !== null && lessons < last.lessons * 0.9)
+  const dropped = n => last && n !== null && n !== undefined && n < last.lessons * 0.9;
+  if (site.alerts && dropped(lessons) && !dropped(earlier?.lessons))   // counts run hourly: email once per drop, not every hour
     await sendMail(env, `${site.name}: lesson count dropped`, `${site.name} now lists ${lessons} lessons, down from ${last.lessons} yesterday. A sync job may have published a broken catalogue.`);
   return { site: site.id, lessons, error };
 }
@@ -93,12 +95,11 @@ export async function prune(env, now = Date.now()) {
   await env.DB.prepare("DELETE FROM checks WHERE at < ?").bind(now - 35 * 864e5).run();
 }
 
-/* Everything runs from one cron, every 5 minutes. Lesson counts run four times a day, at 06:00, 12:00, 18:00 and 00:00 Riyadh
-   (UTC 03, 09, 15, 21), one site per 5-minute slot, so lessons published during the day show the same day. */
-const CONTENT_HOURS = [3, 9, 15, 21];
+/* Everything runs from one cron, every 5 minutes. Lesson counts run every hour, one site per 5-minute slot (minutes 00-30),
+   so new lessons show within the hour. Traffic, GitHub and prune stay once a day at 06:35-06:45 Riyadh. */
 export function jobsAt(t) {
   const d = new Date(t), h = d.getUTCHours(), m = d.getUTCMinutes() - (d.getUTCMinutes() % 5), jobs = ["uptime"];
-  if (CONTENT_HOURS.includes(h) && m / 5 < SITES.length) jobs.push("content:" + m / 5);
+  if (m / 5 < SITES.length) jobs.push("content:" + m / 5);
   if (h === 3 && m === 35) jobs.push("traffic");
   if (h === 3 && m === 40) jobs.push("github");
   if (h === 3 && m === 45) jobs.push("prune");

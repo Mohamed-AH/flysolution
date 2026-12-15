@@ -50,17 +50,18 @@ test("observed() ranks down over a database failure", () => {
 
 test("jobsAt schedules content one site per slot, then traffic, github, prune, digest", () => {
   const at = (iso) => jobsAt(Date.parse(iso));
-  assert.deepEqual(at("2026-12-14T02:00:00Z"), ["uptime"]);
+  assert.deepEqual(at("2026-12-14T02:00:00Z"), ["uptime", "content:0"]);
+  assert.deepEqual(at("2026-12-14T02:40:00Z"), ["uptime"]);
   assert.deepEqual(at("2026-12-14T03:00:00Z"), ["uptime", "content:0"]);
   assert.deepEqual(at("2026-12-14T03:30:00Z"), ["uptime", "content:6"]);
-  assert.deepEqual(at("2026-12-14T09:05:00Z"), ["uptime", "content:1"]);   // repeated at noon, 6 PM and midnight Riyadh
+  assert.deepEqual(at("2026-12-14T09:05:00Z"), ["uptime", "content:1"]);   // every hour
   assert.deepEqual(at("2026-12-14T15:00:00Z"), ["uptime", "content:0"]);
   assert.deepEqual(at("2026-12-14T21:30:00Z"), ["uptime", "content:6"]);
   assert.deepEqual(at("2026-12-14T09:35:00Z"), ["uptime"]);               // traffic and github stay once a day
   assert.deepEqual(at("2026-12-14T03:35:00Z"), ["uptime", "traffic"]);
   assert.deepEqual(at("2026-12-14T03:40:00Z"), ["uptime", "github"]);
-  assert.deepEqual(at("2026-12-13T04:00:00Z"), ["uptime", "digest"]);   // a Sunday
-  assert.deepEqual(at("2026-12-14T04:00:00Z"), ["uptime"]);             // a Monday
+  assert.deepEqual(at("2026-12-13T04:00:00Z"), ["uptime", "content:0", "digest"]);   // a Sunday
+  assert.deepEqual(at("2026-12-14T04:00:00Z"), ["uptime", "content:0"]);             // a Monday
 });
 
 test("summarise names failing parts of both /health shapes", () => {
@@ -138,4 +139,18 @@ test("icons and the manifest are served only through Access", async () => {
   for (const tag of ["apple-touch-icon", "apple-mobile-web-app-capable", "apple-mobile-web-app-title", "theme-color"]) assert.match(html, new RegExp(tag));
   const refs = [...manifest.icons.map(i => i.src), ...[...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map(m => m[1])];
   for (const ref of refs) assert.ok(readFileSync(new URL("." + ref, pub)).length > 0, ref);
+});
+
+test("hourly lesson counts email a drop once, not every hour", async () => {
+  const mails = [];
+  const env = { DB: fakeD1(), MAIL: { send: async m => mails.push(m) }, MAIL_FROM: "a@example.com", MAIL_TO: "b@example.com" };
+  const site = SITES.find(s => s.id === "rasmihassan"), day = Date.parse("2026-12-14T03:00:00Z");
+  const stats = n => async () => json({ lectures: n });
+  await content(env, site, day, stats(100));
+  await content(env, site, day + 864e5, stats(100));            // next day, no change
+  await content(env, site, day + 864e5 + 36e5, stats(50));      // drops: one email
+  await content(env, site, day + 864e5 + 72e5, stats(50));      // still dropped an hour later: no new email
+  assert.equal(mails.length, 1);
+  const sum = await summary(env, day + 864e5 + 72e5);
+  assert.equal(sum.sites.find(s => s.id === "rasmihassan").addedToday, -50);
 });

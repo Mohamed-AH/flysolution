@@ -90,6 +90,6 @@ a{color:inherit}.muted{color:var(--muted);font-weight:400}.small{font-size:13px}
 <div class="top"><div><h1>Sites dashboard</h1><div class="muted small">${up} of ${live.length} live sites up · ${issues} open issue${issues === 1 ? "" : "s"} · updated ${esc(riyadh(Date.parse(sum.generated)))} (Riyadh)</div></div>
 <div class="legend" aria-label="Legend for the 24-hour strip"><span><i style="background:var(--good)"></i>Up</span><span><i style="background:var(--warning)"></i>Slow</span><span><i style="background:var(--serious)"></i>Database problem</span><span><i style="background:var(--critical)"></i>Down</span><span><i style="background:var(--none)"></i>No data</span></div></div>
 <div class="grid">${sum.sites.map(card).join("")}</div>
-<p class="muted small">Uptime every 5 minutes. Lessons at 06:00, 12:00, 18:00 and 00:00 Riyadh; traffic once a day. JSON: <a href="/api/summary">/api/summary</a></p>
+<p class="muted small">Uptime every 5 minutes. Lessons every hour; traffic once a day. JSON: <a href="/api/summary">/api/summary</a></p>
 </main></body></html>`;
 }
