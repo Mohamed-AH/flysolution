@@ -9,7 +9,7 @@ const isoDay = t => new Date(t).toISOString().slice(0, 10);
 const TTL = 10 * 60e3;
 let memo = null;
 export const _reset = () => { memo = null; };
-const DEFAULT_ORIGINS = ["https://doroos-almashayikh.pages.dev"];
+const DEFAULT_ORIGINS = ["https://darsjeddah.com", "https://www.darsjeddah.com", "https://doroos-almashayikh.pages.dev"];
 
 export async function latest(env, now = Date.now()) {
   const { results } = await env.DB.prepare("SELECT site, date, lessons FROM content WHERE date >= ? AND lessons IS NOT NULL ORDER BY date")

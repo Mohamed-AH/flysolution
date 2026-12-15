@@ -13,7 +13,7 @@
   ],
   "vars": {
     // Pages allowed to read it from a browser, comma separated.
-    "ALLOW_ORIGINS": "https://doroos-almashayikh.pages.dev"
+    "ALLOW_ORIGINS": "https://darsjeddah.com,https://www.darsjeddah.com,https://doroos-almashayikh.pages.dev"
   },
   "observability": { "enabled": true }
 }
