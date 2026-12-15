@@ -93,10 +93,12 @@ export async function prune(env, now = Date.now()) {
   await env.DB.prepare("DELETE FROM checks WHERE at < ?").bind(now - 35 * 864e5).run();
 }
 
-/* Everything runs from one cron, every 5 minutes. UTC 03:00-03:30 = 06:00-06:30 Riyadh: one site's content per slot. */
+/* Everything runs from one cron, every 5 minutes. Lesson counts run four times a day, at 06:00, 12:00, 18:00 and 00:00 Riyadh
+   (UTC 03, 09, 15, 21), one site per 5-minute slot, so lessons published during the day show the same day. */
+const CONTENT_HOURS = [3, 9, 15, 21];
 export function jobsAt(t) {
   const d = new Date(t), h = d.getUTCHours(), m = d.getUTCMinutes() - (d.getUTCMinutes() % 5), jobs = ["uptime"];
-  if (h === 3 && m <= 30 && m / 5 < SITES.length) jobs.push("content:" + m / 5);
+  if (CONTENT_HOURS.includes(h) && m / 5 < SITES.length) jobs.push("content:" + m / 5);
   if (h === 3 && m === 35) jobs.push("traffic");
   if (h === 3 && m === 40) jobs.push("github");
   if (h === 3 && m === 45) jobs.push("prune");

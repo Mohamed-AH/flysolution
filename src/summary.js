@@ -2,6 +2,7 @@ import { SITES } from "./sites.js";
 
 const DAY = 864e5;
 const isoDay = t => new Date(t).toISOString().slice(0, 10);
+const dayMonth = t => (t ? new Date(t).toLocaleDateString("en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "short", year: "numeric" }) : "date unknown");
 
 /* Everything the page and the weekly email show, from D1. A few small aggregate queries; well inside D1's free read limits. */
 export async function summary(env, now = Date.now()) {
@@ -43,7 +44,7 @@ export async function summary(env, now = Date.now()) {
     if (st && st.status === "db") issues.push({ level: "serious", text: "Database check failing" });
     if (last && last.status === "slow") issues.push({ level: "warning", text: `Slow response (${Math.round(last.ms / 100) / 10} s)` });
     if (last && last.status !== "down" && last.detail && last.detail.startsWith("failing:")) issues.push({ level: "serious", text: `Health: ${last.detail}` });
-    for (const r of failed) issues.push({ level: "serious", text: `Sync job failed: ${r.workflow}`, url: r.url });
+    for (const r of failed) issues.push({ level: "serious", text: `Sync job failed: ${r.workflow} (last run ${dayMonth(r.at)})`, url: r.url });
     if (contentErr) issues.push({ level: "warning", text: `Content count failed: ${contentErr}` });
 
     return {

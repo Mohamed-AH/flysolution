@@ -53,6 +53,10 @@ test("jobsAt schedules content one site per slot, then traffic, github, prune, d
   assert.deepEqual(at("2026-12-14T02:00:00Z"), ["uptime"]);
   assert.deepEqual(at("2026-12-14T03:00:00Z"), ["uptime", "content:0"]);
   assert.deepEqual(at("2026-12-14T03:30:00Z"), ["uptime", "content:6"]);
+  assert.deepEqual(at("2026-12-14T09:05:00Z"), ["uptime", "content:1"]);   // repeated at noon, 6 PM and midnight Riyadh
+  assert.deepEqual(at("2026-12-14T15:00:00Z"), ["uptime", "content:0"]);
+  assert.deepEqual(at("2026-12-14T21:30:00Z"), ["uptime", "content:6"]);
+  assert.deepEqual(at("2026-12-14T09:35:00Z"), ["uptime"]);               // traffic and github stay once a day
   assert.deepEqual(at("2026-12-14T03:35:00Z"), ["uptime", "traffic"]);
   assert.deepEqual(at("2026-12-14T03:40:00Z"), ["uptime", "github"]);
   assert.deepEqual(at("2026-12-13T04:00:00Z"), ["uptime", "digest"]);   // a Sunday
