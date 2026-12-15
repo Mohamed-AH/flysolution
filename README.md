@@ -10,7 +10,7 @@ Cloudflare Access, and email alerts go out through Cloudflare Email Routing.
 - [docs/inventory.md](docs/inventory.md): each site's hosting, data and existing health checks
 - [docs/site-changes.md](docs/site-changes.md): the small changes three of the site repos need
 
-No secrets live in this repository. Tokens are stored as Worker secrets in Cloudflare.
+No secrets live in this repo. Tokens are stored as Worker secrets in Cloudflare.
 
 ![Dashboard preview with sample data](docs/preview.png)
 
