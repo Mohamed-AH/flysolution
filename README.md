@@ -23,6 +23,7 @@ No secrets live in this repository. Tokens are stored as Worker secrets in Cloud
 | `src/checks.js`, `content.js`, `traffic.js`, `github.js` | the collectors |
 | `src/summary.js`, `src/page.js` | the dashboard page and the weekly email |
 | `public/`, `scripts/icons.mjs` | app icons and web app manifest (home screen on iPhone and Android), and the script that draws them |
+| `src/public.js`, `wrangler.public.jsonc` | a separate public Worker with only the lesson counts, for the students' launcher app (setup step 8) |
 | `src/auth.js` | Cloudflare Access token check (from the hadadi admin portal) |
 | `schema.sql` | D1 tables |
 | `test/` | `npm test` (Node 22+, no install needed) |

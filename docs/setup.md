@@ -95,3 +95,18 @@ The icons live in `public/` and are drawn by `scripts/icons.mjs` (see the top of
 | D1 rows written | 100,000 / day | ~4,100 |
 | D1 storage | 5 GB | under 10 MB (checks kept 35 days) |
 | CPU per run | 10 ms | lessons counted one site per run; the 4 MB sheikhmaher catalogue is counted without parsing it |
+
+## 8. Public lesson counts for the students' app (optional)
+
+The students' launcher app (doroos-almashayikh.pages.dev) shows a small glow on a sheikh when his site has new lessons since the
+student last opened the app. It can't read this dashboard, because Access covers every address of this Worker, and it shouldn't.
+So a second, separate Worker, `sheikhs-latest`, serves one public file, `/latest.json`, with only each site's lesson count and the
+day that count last went up. Those numbers are already public on each site. It reads the same database and never writes to it.
+
+```bash
+npm run deploy:public
+```
+
+It prints the address, for example `https://sheikhs-latest.<your-subdomain>.workers.dev`. Open `<that address>/latest.json` to check it,
+and put that address in the launcher's `config.js` (`latestUrl`). Leave Access **off** for this Worker. Only the page addresses listed in
+`ALLOW_ORIGINS` in `wrangler.public.jsonc` can read it from a browser.
