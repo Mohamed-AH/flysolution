@@ -26,6 +26,17 @@ test("latest gives each site's count and the day it last went up, and nothing el
   assert.equal(r.time, "2026-12-15T09:00:00.000Z");
 });
 
+test("hourly counts: a failed latest count today falls back to the last good day", async () => {
+  const DB = await db();
+  // Hourly runs replace the day's row. Today's last run for drwasiullah failed after an earlier good count.
+  await DB.prepare("INSERT OR REPLACE INTO content (site, date, lessons, error) VALUES (?,?,?,?)").bind("drwasiullah", "2026-12-15", null, "timeout").run();
+  // A later run today found one more lesson for haddadi.
+  await DB.prepare("INSERT OR REPLACE INTO content (site, date, lessons, error) VALUES (?,?,?,?)").bind("haddadi", "2026-12-15", 51, null).run();
+  const r = await latest({ DB }, NOW);
+  assert.deepEqual(r.sites.drwasiullah, { lessons: 103, lastNew: "2026-12-13", checked: "2026-12-14" });
+  assert.deepEqual(r.sites.haddadi, { lessons: 51, lastNew: "2026-12-15", checked: "2026-12-15" });
+});
+
 test("public worker serves only GET /latest.json, with CORS for the launcher only", async () => {
   _reset();
   const env = { DB: await db() }, ctx = { waitUntil() {} };

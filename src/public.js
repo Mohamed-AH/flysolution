@@ -1,7 +1,7 @@
 /* Public lesson counts, for the students' launcher app (دروس المشايخ) to show a small glow on a sheikh whose site has new lessons.
    A separate Worker from the dashboard (wrangler.public.jsonc), because Access on the dashboard Worker covers every address it has.
    It reads one table, `content`, and returns only what each site already shows to everyone: how many lessons it lists and the day
-   that number last went up. No uptime, traffic, errors or anything else from the dashboard. Read only: it never writes. */
+   that number last went up. A day whose latest hourly count failed (lessons is null) is skipped, so the day before is used. No uptime, traffic, errors or anything else from the dashboard. Read only: it never writes. */
 import { SITES } from "./sites.js";
 
 const DAY = 864e5;
@@ -39,7 +39,8 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...base, allow: "GET, HEAD" } });
     if (url.pathname !== "/latest.json") return new Response("Not found", { status: 404, headers: base });
 
-    // The counts change once a day, so each running copy of the Worker keeps its answer for 10 minutes, and browsers do too.
+    // The dashboard counts lessons once an hour and keeps one row per site per (UTC) day, the latest count of that day.
+    // So each running copy of the Worker keeps its answer for 10 minutes, and browsers do too: a new lesson shows within about 70 minutes.
     // (The Cache API would do the same, but it does nothing on workers.dev addresses.)
     if (!memo || Date.now() - memo.at > TTL) memo = { at: Date.now(), body: JSON.stringify(await latest(env)) };
     return new Response(request.method === "HEAD" ? null : memo.body,
